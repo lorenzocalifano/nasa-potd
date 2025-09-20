@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NASA APOD Viewer</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 2rem; }
+    img { max-width: 90%; border-radius: 8px; margin-top: 1rem; }
+    p { max-width: 800px; margin: 1rem auto; text-align: justify; }
+  </style>
+</head>
+<body>
+  <h1 id="apod-title">NASA APOD</h1>
+  <img id="apod-img" alt="NASA APOD" />
+  <p id="apod-desc"></p>
+
+  <script>
+    async function loadApod() {
+      try {
+        const res = await fetch("apod.json");
+        const data = await res.json();
+        document.getElementById("apod-title").textContent = data.title;
+        document.getElementById("apod-img").src = data.url;
+        document.getElementById("apod-desc").textContent = data.explanation;
+      } catch (err) {
+        console.error("Errore nel caricamento APOD:", err);
+      }
+    }
+    loadApod();
+  </script>
+</body>
+</html>

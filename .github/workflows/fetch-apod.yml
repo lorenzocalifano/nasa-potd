@@ -1,0 +1,51 @@
+name: Fetch NASA APOD
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # ogni giorno alle 6 UTC
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Fetch APOD from NASA API
+        run: |
+          mkdir -p public
+          curl -s "https://api.nasa.gov/planetary/apod?api_key=${{ secrets.NASA_KEY }}" \
+            -o public/apod.json
+
+      - name: Commit and push APOD data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [[ `git status --porcelain` ]]; then
+            git add public/apod.json
+            git commit -m "update: new APOD"
+            git push
+          else
+            echo "No changes in APOD data."
+          fi
+
+      - name: Deploy to GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    needs: fetch
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
